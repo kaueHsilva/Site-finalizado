@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<!-- =====================================================================
+  MEMÓRIA & RESISTÊNCIA
+  Site interativo sobre a história, a cultura e a resistência do
+  Movimento Negro no Brasil.
+
+  Arquitetura:
+    · index.html      → estrutura e conteúdo estático (este arquivo)
+    · css/styles.css  → identidade visual, temas e responsividade
+    · js/data.js      → TODO o conteúdo dinâmico (marcos, pessoas,
+                        citações e perguntas do quiz)
+    · js/app.js       → comportamentos e interações
+
+  Stack: HTML5 + CSS3 + JavaScript puro (Vanilla). Sem frameworks.
+  ===================================================================== -->
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Memória &amp; Resistência — História, Cultura e Luta do Movimento Negro</title>
+
+  <!-- Descrição para mecanismos de busca e compartilhamento -->
+  <meta name="description" content="Site interativo sobre a história, a cultura e a resistência do Movimento Negro no Brasil: linha do tempo interativa, galeria de personalidades, quiz cultural e mural de vozes.">
+  <meta name="theme-color" content="#12100D">
+  <meta property="og:title" content="Memória &amp; Resistência — Movimento Negro">
+  <meta property="og:description" content="De Quilombo dos Palmares ao afrofuturismo: linha do tempo interativa, personalidades, quiz e mural de vozes.">
+  <meta property="og:type" content="website">
+
+  <!-- Favicon: punho erguido (assets/icones) -->
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/icones/favicon-16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icones/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/icones/favicon-180.png">
+
+  <!-- Tipografia: Bricolage Grotesque (títulos) + Alegreya (leitura).
+       Sem internet, entram as fontes do sistema. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<!-- data-tema: "escuro" (padrão, carvão+dourado) | "claro" (papel editorial)
+     O JavaScript sincroniza esse atributo com o localStorage. -->
+<body data-tema="escuro">
+
+  <!-- Link de acessibilidade: pula direto para o conteúdo -->
+  <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo principal</a>
+
+  <!-- Barra fina no topo: progresso de leitura da página -->
+  <div class="barra-progresso" aria-hidden="true"><span id="barra-progresso"></span></div>
+
+  <!-- Aviso para navegadores sem JavaScript ativado -->
+  <noscript>
+    <p class="aviso-noscript">Este site usa JavaScript para exibir a linha do tempo, a galeria, o quiz e o mural de vozes. Ative o JavaScript para a experiência completa.</p>
+  </noscript>
+
+  <!-- ==================================================================
+        CABEÇALHO — logo, navegação e botões de acessibilidade
+       ================================================================== -->
+  <header class="cabecalho" id="cabecalho">
+    <div class="cabecalho-conteudo">
+
+      <!-- Marca: losango + anel (motivo geométrico inspirado em padrões
+           têxteis africanos, desenhado em SVG) -->
+      <a class="marca" href="#inicio" aria-label="Memória e Resistência — voltar ao topo">
+        <svg class="marca-svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+          <path d="M32 6 58 32 32 58 6 32Z" fill="none" stroke="currentColor" stroke-width="3.5"/>
+          <circle cx="32" cy="32" r="15" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55"/>
+          <circle cx="32" cy="32" r="5" fill="currentColor"/>
+        </svg>
+        <span class="marca-nome">Memória&nbsp;&amp;&nbsp;Resistência</span>
+      </a>
+
+      <nav class="navegacao" id="navegacao" aria-label="Navegação principal">
+        <!-- No celular a navegação vira uma linha rolável logo abaixo;
+             no desktop fica centralizada no cabeçalho. -->
+        <a href="#linha-do-tempo">Linha do Tempo</a>
+        <a href="#personalidades">Personalidades</a>
+        <a href="#quiz">Quiz</a>
+        <a href="#vozes">Vozes</a>
+      </nav>
+
+      <!-- Botão de tema -->
+      <div class="controles-acessibilidade">
+
+        <!-- Alternar tema claro/escuro -->
+        <button type="button" class="botao-icone" id="btn-tema" aria-pressed="false"
+                title="Alternar tema claro/escuro" aria-label="Alternar tema claro ou escuro">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icone-sol">
+            <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"
+                  stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icone-lua">
+            <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z"
+                  fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo">
+
+    <!-- ==================================================================
+          HERO — abertura editorial com padrões geométricos africanos
+         ================================================================== -->
+    <section class="hero" id="inicio">
+      <div class="container hero-grade">
+      <div class="hero-conteudo">
+
+        <h1 class="hero-titulo">
+          Memória é<br>resistência.
+        </h1>
+
+        <p class="hero-subtitulo">
+          A história do povo negro no Brasil, do <strong>Quilombo dos Palmares</strong>
+          ao <strong>afrofuturismo</strong>, contada por quem lutou, escreveu,
+          cantou e não aceitou o silêncio.
+        </p>
+
+        <div class="hero-acoes">
+          <a class="botao botao--primario" href="#linha-do-tempo">Ver a linha do tempo</a>
+          <a class="botao botao--fantasma" href="#vozes">Ouvir as vozes</a>
+        </div>
+      </div>
+
+        <!-- Fotos "coladas" como num mural -->
+        <div class="mural">
+          <figure class="mural-foto mural-foto--1">
+            <img src="assets/fotos/lelia-gonzalez.jpg" alt="Fotografia de Lélia Gonzalez">
+            <figcaption>Lélia Gonzalez</figcaption>
+          </figure>
+          <figure class="mural-foto mural-foto--2">
+            <img src="assets/fotos/abdias-do-nascimento.jpg" alt="Fotografia de Abdias do Nascimento">
+            <figcaption>Abdias do Nascimento</figcaption>
+          </figure>
+          <figure class="mural-foto mural-foto--3">
+            <img src="assets/fotos/carolina-maria-de-jesus.jpg" alt="Fotografia de Carolina Maria de Jesus">
+            <figcaption>Carolina Maria de Jesus</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="container">
+        <!-- Números da história (dados: IBGE/Censo 2022, Wikipédia/FNB) -->
+        <dl class="hero-numeros">
+          <div class="numero">
+            <dt>≈ 100 anos</dt>
+            <dd>de liberdade do Quilombo dos Palmares</dd>
+          </div>
+          <div class="numero">
+            <dt>1888</dt>
+            <dd>último país das Américas a abolir a escravidão</dd>
+          </div>
+          <div class="numero">
+            <dt>20 de novembro</dt>
+            <dd>Dia Nacional de Zumbi e da Consciência Negra</dd>
+          </div>
+          <div class="numero">
+            <dt>56%</dt>
+            <dd>da população se declara preta ou parda (Censo 2022)</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+
+    <!-- ==================================================================
+          APRESENTAÇÃO — texto editorial de abertura
+         ================================================================== -->
+    <section class="secao secao--apresentacao" id="sobre">
+      <div class="container apresentacao">
+        <div class="apresentacao-texto">
+          <h2 class="titulo-secao">
+            O Brasil que se conta não é o Brasil que se vive.
+          </h2>
+          <p>
+            Durante séculos, a história oficial contou a escravidão como um capítulo
+            superado em 13 de maio — e reservou ao povo negro o papel de coadjuvante.
+            Este site existe para contar outra versão: a das comunidades que fugiam
+            e fundavam quilombos, das poetas que escreviam em papel de pão, dos
+            engenheiros, médicas, vereadoras e griots que construíram o Brasil real.
+          </p>
+          <p>
+            Aqui, o Movimento Negro aparece como ele é: um fio contínuo de
+            organização, cultura e contestação — da Serra da Barriga à Frente
+            Negra Brasileira, do Teatro Experimental do Negro às marchas
+            contemporâneas, passando pelo samba, pela capoeira, pelas religiões
+            de matriz africana e pelo hip-hop.
+          </p>
+          <p>
+            Fique à vontade para passear: abra os marcos, conheça as pessoas,
+            tente o quiz e leve uma frase com você. Lembrar também é um jeito de lutar.
+          </p>
+        </div>
+
+        <!-- Epígrafe: citação de abertura -->
+        <figure class="epigrafe">
+          <blockquote>
+            <p>Escrever é uma maneira de sangrar.</p>
+          </blockquote>
+          <figcaption>— Conceição Evaristo, escritora e referência da escrevivência</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+          SEÇÃO 01 — LINHA DO TEMPO INTERATIVA
+          Os nós e o painel de detalhe são gerados pelo js/app.js a partir
+          da constante MARCOS (js/data.js).
+         ================================================================== -->
+    <section class="secao" id="linha-do-tempo">
+      <div class="container">
+        <header class="secao-cabeca">
+          <h2 class="titulo-secao">Uma luta de muitos séculos</h2>
+          <p class="secao-lead">
+            Escolha uma data para saber o que aconteceu e por que isso ainda importa.
+          </p>
+        </header>
+
+        <div class="linha-tempo">
+          <!-- Navegação por setas (desktop) -->
+          <button type="button" class="lt-seta lt-seta--esq" id="lt-seta-esq"
+                  aria-label="Rolar linha do tempo para a esquerda">&#10094;</button>
+
+          <!-- Trilho horizontal rolável com os nós (décadas/marcos) -->
+          <div class="lt-rolete" id="lt-rolete" role="tablist" aria-label="Marcos históricos do Movimento Negro"></div>
+
+          <button type="button" class="lt-seta lt-seta--dir" id="lt-seta-dir"
+                  aria-label="Rolar linha do tempo para a direita">&#10095;</button>
+        </div>
+
+        <!-- Painel expansível com os detalhes do marco selecionado -->
+        <article class="lt-painel" id="lt-painel" aria-live="polite"><!-- preenchido via JS --></article>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+          SEÇÃO 02 — GALERIA DE PERSONALIDADES COM FILTRO E MODAL
+          Os cards são gerados pelo js/app.js a partir de PESSOAS.
+         ================================================================== -->
+    <section class="secao secao--galeria" id="personalidades">
+      <div class="container">
+        <header class="secao-cabeca">
+          <h2 class="titulo-secao">Gente que mudou o rumo</h2>
+          <p class="secao-lead">
+            Lideranças, artistas, intelectuais e cientistas. Toque em uma foto
+            para ler a história completa.
+          </p>
+        </header>
+
+        <!-- Botões de filtro por área -->
+        <div class="filtros" role="group" aria-label="Filtrar personalidades por área">
+          <button type="button" class="filtro filtro--ativo" data-area="todos">Todas as áreas</button>
+          <button type="button" class="filtro" data-area="politica">Política</button>
+          <button type="button" class="filtro" data-area="literatura">Literatura</button>
+          <button type="button" class="filtro" data-area="arte">Arte</button>
+          <button type="button" class="filtro" data-area="ciencia">Ciência</button>
+        </div>
+
+        <!-- Contador dinâmico de resultados do filtro -->
+        <p class="galeria-contagem" id="galeria-contagem" aria-live="polite"></p>
+
+        <!-- Grade de cards (gerada via JS) -->
+        <div class="grade-pessoas" id="grade-pessoas"></div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+          SEÇÃO 03 — QUIZ CULTURAL INTERATIVO
+          Perguntas, alternativas e mensagens finais vêm de QUIZ (data.js).
+          O jogo troca de estado (intro → jogo → resultado) via js/app.js.
+         ================================================================== -->
+    <section class="secao secao--quiz" id="quiz">
+      <div class="container">
+        <header class="secao-cabeca">
+          <h2 class="titulo-secao">Você conhece essa história?</h2>
+          <p class="secao-lead">
+            São cinco perguntas, e cada resposta vem com uma explicação.
+          </p>
+        </header>
+
+        <div class="quiz-card" id="quiz-card">
+
+          <!-- Estado: introdução -->
+          <div class="quiz-painel quiz-painel--intro" id="quiz-intro">
+            <svg class="quiz-mascote" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+              <path d="M60 8 112 60 60 112 8 60Z" fill="none" stroke="currentColor" stroke-width="4"/>
+              <path d="M60 26 94 60 60 94 26 60Z" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"/>
+              <text x="60" y="72" text-anchor="middle" font-size="34" fill="currentColor">?</text>
+            </svg>
+            <h3 class="quiz-titulo">Vamos testar a memória?</h3>
+            <p class="quiz-texto">
+              Não precisa acertar tudo. Errar aqui também é um jeito de aprender.
+            </p>
+            <button type="button" class="botao botao--primario" id="quiz-comecar">Começar o quiz</button>
+          </div>
+
+          <!-- Estado: jogo (perguntas) -->
+          <div class="quiz-painel quiz-painel--jogo" id="quiz-jogo" hidden>
+            <div class="quiz-progresso">
+              <span class="quiz-etiqueta" id="quiz-etiqueta">Pergunta 1 de 5</span>
+              <div class="quiz-barra" role="progressbar" aria-valuemin="0" aria-valuemax="5"
+                   aria-valuenow="0" id="quiz-barra" aria-label="Progresso do quiz"><span></span></div>
+            </div>
+            <h3 class="quiz-pergunta" id="quiz-pergunta"></h3>
+            <ul class="quiz-opcoes" id="quiz-opcoes"><!-- geradas via JS --></ul>
+            <div class="quiz-feedback" id="quiz-feedback" hidden></div>
+            <div class="quiz-acoes">
+              <button type="button" class="botao botao--primario" id="quiz-proximo" hidden>
+                Próxima pergunta
+              </button>
+            </div>
+          </div>
+
+          <!-- Estado: resultado final -->
+          <div class="quiz-painel quiz-painel--fim" id="quiz-fim" hidden>
+            <div class="quiz-placar">
+              <span class="quiz-placar-numero" id="quiz-placar-numero">0</span>
+              <span class="quiz-placar-total">/5</span>
+            </div>
+            <h3 class="quiz-titulo" id="quiz-placar-titulo"></h3>
+            <p class="quiz-texto" id="quiz-placar-mensagem"></p>
+            <div class="quiz-acoes">
+              <button type="button" class="botao botao--primario" id="quiz-refazer">Jogar de novo</button>
+              <button type="button" class="botao botao--fantasma" id="quiz-copiar">Copiar meu resultado</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+          SEÇÃO 04 — MURAL DE VOZES (CARROSSEL DE CITAÇÕES)
+          As frases vêm de CITACOES (data.js). Controles: anterior/próxima,
+          sortear, copiar e pontos de navegação.
+         ================================================================== -->
+    <section class="secao secao--vozes" id="vozes">
+      <div class="container">
+        <header class="secao-cabeca">
+          <h2 class="titulo-secao">Frases que ficaram</h2>
+          <p class="secao-lead">
+            Passe pelas citações, ache a que fala com você e copie para compartilhar.
+          </p>
+        </header>
+
+        <figure class="citacao-palco" id="citacao-palco">
+          <div class="citacao-aspas" aria-hidden="true">&ldquo;</div>
+
+          <blockquote class="citacao-corpo">
+            <p class="citacao-texto" id="citacao-texto"></p>
+          </blockquote>
+
+          <figcaption class="citacao-autoria">
+            <strong id="citacao-autor"></strong>
+            <span id="citacao-contexto"></span>
+          </figcaption>
+
+          <div class="citacao-controles">
+            <button type="button" class="botao-iconao" id="citacao-anterior"
+                    aria-label="Citação anterior">&#10094;</button>
+
+            <button type="button" class="botao botao--fantasma" id="citacao-sortear">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icone-16">
+                <path d="M3 6h4l4 6 4 6h6M3 18h4l3.5-5M14 5l3-2 2 3M17 19l3 1 1-4"
+                      fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Sortear voz
+            </button>
+
+            <button type="button" class="botao botao--fantasma" id="citacao-copiar">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icone-16">
+                <rect x="9" y="9" width="11" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M5 15V5a2 2 0 0 1 2-2h8" fill="none" stroke="currentColor" stroke-width="1.8"/>
+              </svg>
+              Copiar citação
+            </button>
+
+            <button type="button" class="botao-iconao" id="citacao-proxima"
+                    aria-label="Próxima citação">&#10095;</button>
+          </div>
+
+          <!-- Pontos + contador -->
+          <div class="citacao-rodape">
+            <div class="citacao-pontos" id="citacao-pontos" role="tablist" aria-label="Escolher citação"></div>
+            <span class="citacao-contador" id="citacao-contador"></span>
+          </div>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================================================================
+        RODAPÉ — créditos, lembrete do 20 de novembro e fontes de estudo
+       ================================================================== -->
+  <footer class="rodape">
+    <div class="container rodape-grade">
+
+      <div class="rodape-marca">
+        <a class="marca" href="#inicio">
+          <svg class="marca-svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+            <path d="M32 6 58 32 32 58 6 32Z" fill="none" stroke="currentColor" stroke-width="3.5"/>
+            <circle cx="32" cy="32" r="15" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55"/>
+            <circle cx="32" cy="32" r="5" fill="currentColor"/>
+          </svg>
+          <span class="marca-nome">Memória &amp; Resistência</span>
+        </a>
+        <p>
+          Projeto educativo e sem fins lucrativos. As fotografias de
+          personalidades têm uso exclusivamente educativo e pertencem
+          a seus autores e acervos.
+        </p>
+      </div>
+
+      <nav class="rodape-col" aria-label="Seções do site">
+        <h4>Explorar</h4>
+        <a href="#linha-do-tempo">Linha do tempo</a>
+        <a href="#personalidades">Personalidades</a>
+        <a href="#quiz">Quiz cultural</a>
+        <a href="#vozes">Mural de vozes</a>
+      </nav>
+
+      <div class="rodape-col" aria-label="Instituições para continuar aprendendo">
+        <h4>Para continuar aprendendo</h4>
+        <a href="https://museuafrobrasil.com.br" target="_blank" rel="noopener">Museu Afro Brasil</a>
+        <a href="https://www.geledes.org.br" target="_blank" rel="noopener">Instituto Geledés</a>
+        <a href="https://ipeafro.org" target="_blank" rel="noopener">Ipeafro</a>
+        <a href="https://www.gov.br/palmares" target="_blank" rel="noopener">Fundação Palmares</a>
+      </div>
+
+      <div class="rodape-col rodape-lembrete">
+        <h4>20 de novembro</h4>
+        <p>Dia Nacional de Zumbi e da Consciência Negra — em memória dos que lutaram
+           e dos que ainda lutam.</p>
+      </div>
+    </div>
+
+    <!-- Equipe responsável pelo projeto -->
+    <div class="container rodape-equipe">
+      <h4>Equipe</h4>
+      <ul class="rodape-equipe-nomes">
+        <li>Arthur Uezu</li>
+        <li>Kaue Henrique</li>
+        <li>Esther</li>
+        <li>Douglas</li>
+        <li>Leandro</li>
+      </ul>
+      <p class="rodape-equipe-curso">Desenvolvimento de Sistemas</p>
+    </div>
+
+    <div class="container rodape-base">
+      <span>Feito à mão com HTML, CSS e JavaScript puros.</span>
+      <span id="ano-atual"></span>
+    </div>
+  </footer>
+
+  <!-- ==================================================================
+        MODAL DE PERSONALIDADE (janela flutuante)
+        Preenchido dinamicamente ao clicar em um card da galeria.
+       ================================================================== -->
+  <div class="modal" id="modal-pessoa" role="dialog" aria-modal="true"
+       aria-labelledby="modal-titulo" hidden>
+
+    <!-- Fundo escurecido: clicar fora também fecha -->
+    <div class="modal-fundo" data-modal-fechar></div>
+
+    <div class="modal-janela" role="document">
+      <button type="button" class="modal-fechar" data-modal-fechar aria-label="Fechar biografia">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <header class="modal-cabeca">
+        <div class="modal-avatar" id="modal-avatar"><!-- SVG gerado via JS --></div>
+        <div class="modal-identidade">
+          <p class="modal-papel" id="modal-papel"></p>
+          <h3 class="modal-titulo" id="modal-titulo"></h3>
+          <p class="modal-datas" id="modal-datas"></p>
+          <ul class="modal-chips" id="modal-chips"></ul>
+        </div>
+      </header>
+
+      <div class="modal-corpo">
+        <p class="modal-bio" id="modal-bio"></p>
+
+        <blockquote class="modal-citacao" id="modal-citacao">
+          <p id="modal-citacao-texto"></p>
+          <footer id="modal-citacao-nota"></footer>
+        </blockquote>
+
+        <aside class="modal-legado">
+          <h4>Legado</h4>
+          <p id="modal-legado-texto"></p>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notificação flutuante (ex.: "Citação copiada!") -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Scripts: primeiro os dados, depois a aplicação -->
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
